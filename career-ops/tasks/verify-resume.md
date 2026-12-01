@@ -9,7 +9,7 @@ has no stake in its keyword score. Its job is to find claims that don't hold.
 
 - The tailored resume JSON. Required.
 - `{resumes}/experience-inventory.md`. Required.
-- `{custom}/resume-rules.md`. Required.
+- Workspace canonical rules, if configured, and `{custom}/resume-rules.md`. Apply canonical precedence.
 - The role's keywords file from analyze-jd (`<role-id>-keywords.txt`), for the coverage check only.
 
 Do not pass the tailoring conversation, the tailor's reasoning, or the JD analysis. The verifier judges the artifact,
@@ -40,7 +40,7 @@ not the intent.
    - Attribution: is the work in the source this person's, at this employer, in this period?
    - Tense and status: does "migrated" or "delivered" describe something the source says was finished?
    - Tools: is every named tool in the cited entry or in the inventory's skills for that role?
-3. **Rules pass.** Read `resume-rules.md` line by line against the whole resume: the never-list, format rules, title
+3. **Rules pass.** Check the canonical workspace rules and `resume-rules.md` against the whole resume: the never-list, format rules, title
    rules, and the "never put on a resume" items (comp, level codes, availability).
 4. **Consistency pass.** Titles, dates, and employer names match the inventory exactly. Summary claims are supported
    by bullets in the body.

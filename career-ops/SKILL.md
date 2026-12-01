@@ -36,8 +36,8 @@ workspace (see [Config](#config)).
 
 ### Chains
 
-- **Resume for a JD:** analyze-jd → tailor-resume → verify-resume → (user approves) → build-resume. Never skip verify.
-  Never build before the user approves the verified markdown.
+- **Resume for a JD:** analyze-jd → tailor-resume → build-resume (review DOCX) → verify-resume → (user approves)
+  → build-resume (final). Never skip verification or approval of the verified draft. A review DOCX is for the user's eyes only; it is not approval to submit.
 - **New posting:** score-posting → pipeline (add) → and, if pursuing, the resume chain.
 - **Interview loop:** interview-prep → call-questions → live-notes → debrief → pipeline (rescore/status).
 - **Recruiter call:** score-posting or recruiter-reply (questions) → call-questions → live-notes → debrief.
@@ -74,9 +74,12 @@ Private files the tasks read (templates in [templates/](templates/)):
 | File                                  | Required for               | Template                                  |
 | ------------------------------------- | -------------------------- | ----------------------------------------- |
 | `{custom}/candidate-profile.md`       | scoring, negotiation       | `candidate-profile.template.md`           |
+| `{custom}/career-ops-rules.md` | every career-ops task when required by the workspace | Private workspace file |
 | `{custom}/resume-rules.md`            | every resume/letter task   | `resume-rules.template.md`                |
 | `{resumes}/experience-inventory.md`   | every resume/letter task   | `experience-inventory.template.md`        |
 | `{custom}/private-terms.txt`          | the pre-commit hook        | `private-terms.template.txt`              |
+
+Read the workspace instructions and canonical rules first when present. If the workspace requires canonical rules and they cannot be read, stop rather than falling back. Otherwise, if no canonical file is configured, use `resume-rules.md` for resume-specific rules.
 
 If a required private file is missing, say which one and offer to run [customize](tasks/customize.md) for it. Do not
 substitute guesses, and do not fall back to facts remembered from earlier conversations.
@@ -86,8 +89,9 @@ substitute guesses, and do not fall back to facts remembered from earlier conver
 1. **Provenance.** Every fact in a resume, letter, or reply traces to the experience inventory, the resume rules, or
    something the user said in this session. Tailoring selects, orders, and rewords. It never adds facts, numbers,
    titles, dates, or scope. Keyword match is never a reason to add a claim.
-2. **The private rules file wins.** `{custom}/resume-rules.md` overrides anything in this skill and any older rule file.
-   If two private files disagree, follow `resume-rules.md` and point out the conflict.
+2. **The private rules file wins.** `{custom}/career-ops-rules.md` is the canonical source of truth; it overrides
+   `{custom}/resume-rules.md`, this skill, and any older rule file. When two private files disagree, follow
+   `career-ops-rules.md` and point out the conflict.
 3. **Nothing personal in this repo.** Never write the candidate's name, contact details, employers, clearance, comp,
    level codes, or metrics into skill files, scripts, examples, or commit messages. Examples use invented people and
    companies. The pre-commit hook enforces this; don't work around it.

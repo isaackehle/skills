@@ -9,7 +9,7 @@ structured data with a source on every claim, so the verifier can check it mecha
 
 - The JD analysis from [analyze-jd](analyze-jd.md). Required. If it doesn't exist, run analyze-jd first.
 - `{resumes}/experience-inventory.md`. Required.
-- `{custom}/resume-rules.md`. Required.
+- Workspace canonical rules, if configured, and `{custom}/resume-rules.md`. Apply canonical precedence.
 - The base resume named in the analysis (`.json`, if one exists).
 - Any instruction the user gave in this session about this resume (quote it into the output's `notes`).
 
@@ -23,7 +23,7 @@ background as remembered.
 
 ## Steps
 
-1. Read `resume-rules.md` completely before anything else. Its never-list and format rules bind every later step.
+1. Read the canonical workspace rules first when configured, then `resume-rules.md`. Apply both in precedence order.
 2. Start from the base resume JSON if there is one, otherwise from the inventory.
 3. **Select.** Keep the lead entries from the analysis. Drop or compress entries that don't serve this JD. Older roles
    compress before they disappear.
@@ -45,8 +45,8 @@ background as remembered.
 ## Output
 
 Write `{companies}/<company>/resumes/<CandidateName>-<role-id>-v<n>.json` in the schema in
-[references/resume-format.md](../references/resume-format.md). Increment `v<n>` and never overwrite. Then render the
-review markdown with `scripts/build-resume.js <file>.json --md-only`.
+[references/resume-format.md](../references/resume-format.md). Increment `v<n>` and never overwrite. Render the review Markdown and DOCX using
+[build-resume’s review procedure](build-resume.md#review-docx).
 
 Return to the main conversation: the file paths, coverage (before / after / ceiling), the questions list, and nothing
 else. The main conversation then runs [verify-resume](verify-resume.md).

@@ -7,7 +7,7 @@ Render an approved, verified resume JSON to docx and pdf, then check the pages v
 ## Inputs
 
 - Resume JSON with a PASS `.verify.md` next to it. Required. If there is no PASS, stop and run verify-resume.
-- The user's approval of the review markdown in this session. Required.
+- The user's approval of the verified draft (review DOCX or Markdown) in this session. Required.
 - Style choice: `standard` (default) or `ats`. See [references/resume-format.md](../references/resume-format.md).
 
 ## Load
@@ -16,7 +16,8 @@ Render an approved, verified resume JSON to docx and pdf, then check the pages v
 
 ## Steps
 
-1. Build:
+1. Use the existing DOCX if it was rendered from the unchanged, approved JSON and the selected style. Otherwise
+   render the approved JSON to a new version or style path without overwriting an existing DOCX:
 
    ```shell
    node scripts/build-resume.js <resume.json> [--style ats]
@@ -35,7 +36,15 @@ Render an approved, verified resume JSON to docx and pdf, then check the pages v
 
 The `.docx` and `.pdf` next to the JSON, and a link to the role file. Report the page count. Don't recap the content.
 
+## Review DOCX
+
+Before verification and approval, run `node scripts/build-resume.js <resume.json>` for each new draft version. It
+writes the matching `.md` and `.docx` beside the JSON. Do not overwrite an existing DOCX. This is a private review
+copy, not a submission-ready file or evidence of verification. Continue to independent verification and ask the
+user to approve the verified draft before finalizing it.
+
 ## Never
 
 - Build from markdown edited by hand after verification without re-running verify-resume.
 - Overwrite an earlier version's docx.
+- Treat a review DOCX as approval or as a submission-ready file.
