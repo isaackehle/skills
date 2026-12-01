@@ -73,7 +73,7 @@ echo "Semantic Version Updater for Skill Repositories"
 echo "=============================================="
 
 # Check if SKILL.md exists in the current directory
-SKILL_FILE="SKILL.md"
+SKILL_FILE="pyproject.toml"
 if [[ ! -f "$SKILL_FILE" ]]; then
     echo "SKILL.md file not found in current directory"
     exit 1
@@ -99,7 +99,7 @@ echo "Proposed new version: $NEW_VERSION"
 # Confirm update
 read -p "Do you want to update the version in SKILL.md? (y/n): " confirm
 if [[ "$confirm" == "y" || "$confirm" == "Y" ]]; then
-    update_version_in_skill "$SKILL_FILE" "$NEW_VERSION"
+    update_version_in_project "$SKILL_FILE" "$NEW_VERSION"
     echo "Version successfully updated from $CURRENT_VERSION to $NEW_VERSION"
 else
     echo "Version update cancelled"

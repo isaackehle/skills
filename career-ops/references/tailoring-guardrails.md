@@ -1,7 +1,7 @@
 # Tailoring Guardrails
 
 Generic do and don't for any task that writes claims about the candidate: resumes, letters, application answers, and
-interview stories. The candidate's own never-list lives in the private `resume-rules.md` and takes precedence over this.
+interview stories. The workspace’s canonical private rules take precedence; `resume-rules.md` supplies resume-specific rules where consistent.
 
 These rules come from real failure modes. A tailoring run that optimizes for keyword match or level fit will invent
 facts to close the gap unless something stops it.
@@ -47,5 +47,5 @@ If a fact seems likely but isn't in either source, ask. Then add the answer to t
 
 ## When rule files disagree
 
-`resume-rules.md` wins. Older rule files in the workspace may list as confirmed a number that has since been retired.
+The workspace’s canonical rules win when configured; otherwise `resume-rules.md` wins. Older rule files in the workspace may list as confirmed a number that has since been retired.
 Point the conflict out to the user; don't settle it quietly in either direction.
