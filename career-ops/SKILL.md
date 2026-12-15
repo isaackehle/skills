@@ -113,6 +113,12 @@ substitute guesses, and do not fall back to facts remembered from earlier conver
    copies nobody requested.
 10. **No self-reports in the repo.** Don't write implementation summaries, completion banners, or status files into
     the skill.
+11. **Raw interview text ships verbatim, first.** When the user provides interview text (a transcript export, Teams/
+    Otter copy, or pasted call text), save it to `{companies}/<company>/discussions/` before analyzing anything:
+    filename `interview-transcript-<Stage>-<YYYY-MM-DD>.md`, a short header block (company, role + req, date, stage,
+    speaker map if labels are generic), then the text exactly as given — no rewriting, cleanup, or summarizing inside
+    the file. Processing happens later, in live-notes/debrief, from the saved file. Never leave raw interview text only
+    in chat; the debrief must be able to point at the saved artifact.
 
 ## Layout
 

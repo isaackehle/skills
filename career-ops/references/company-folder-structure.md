@@ -77,6 +77,8 @@ companies/<snake_case>/
 - **Purpose:** Call transcripts and live note-taking sessions
 - **Filename conventions:**
   - `call-YYYY-MM-DD.md` - Full call transcripts
+  - `interview-transcript-<Stage>-YYYY-MM-DD.md` - Raw interview transcript exports (verbatim; see hard rule 11 in
+    SKILL.md and references/note-taking.md)
   - `call-questions-YYYY-MM-DD.md` - One-page questions sheet to keep open during a call
   - `live-notes-YYYY-MM-DD.md` - Live notes during a call/meeting
 - **Date format:** ISO 8601 (YYYY-MM-DD)
