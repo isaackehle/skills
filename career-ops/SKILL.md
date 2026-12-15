@@ -20,6 +20,7 @@ workspace (see [Config](#config)).
 | --------------------------------------------------- | -------------------------------------------------- | ----------------------- |
 | [customize](tasks/customize.md)                     | First run, a private input is missing, or after a correction | Main          |
 | [score-posting](tasks/score-posting.md)             | A posting needs a pursue / hold / pass decision    | Main, research fan-out  |
+| [general-resume](tasks/general-resume.md)           | A general or focus-based resume (no JD needed)     | Main                    |
 | [analyze-jd](tasks/analyze-jd.md)                   | Before tailoring, or when asked what a JD wants    | Isolated task           |
 | [tailor-resume](tasks/tailor-resume.md)             | A resume is needed for a specific JD               | Isolated task           |
 | [verify-resume](tasks/verify-resume.md)             | Always, after tailor-resume, before anything ships | Isolated task, fresh    |
@@ -30,16 +31,20 @@ workspace (see [Config](#config)).
 | [call-questions](tasks/call-questions.md)           | Questions to ask turned into an in-call sheet      | Main                    |
 | [live-notes](tasks/live-notes.md)                   | Taking notes during a call                         | Main                    |
 | [debrief](tasks/debrief.md)                         | After an interview or call                         | Main                    |
+| [interview-score](tasks/interview-score.md)         | Score interview performance with a rubric          | Isolated task, fresh    |
 | [negotiate](tasks/negotiate.md)                     | Comp discussion, offer, or comparing offers        | Main                    |
 | [pipeline](tasks/pipeline.md)                       | Add, rescore, update status, archive, show matrix  | Main                    |
 | [company-records](tasks/company-records.md)         | Company pages, contacts, calls, folder cleanup     | Main                    |
 
 ### Chains
 
-- **Resume for a JD:** analyze-jd → tailor-resume → build-resume (review DOCX) → verify-resume → (user approves)
-  → build-resume (final). Never skip verification or approval of the verified draft. A review DOCX is for the user's eyes only; it is not approval to submit.
+- **General resume (no JD):** general-resume (one version per focus area) → verify-resume (per version) →
+  (user approves) → build-resume (final). The user specifies focus slugs; each gets its own JSON and review DOCX.
+- **Resume for a JD:** analyze-jd → tailor-resume → build-resume (review DOCX) → verify-resume → (user approves) →
+  build-resume (final). Never skip verification or approval of the verified draft. A review DOCX is for the user's eyes
+  only; it is not approval to submit.
 - **New posting:** score-posting → pipeline (add) → and, if pursuing, the resume chain.
-- **Interview loop:** interview-prep → call-questions → live-notes → debrief → pipeline (rescore/status).
+- **Interview loop:** interview-prep → call-questions → live-notes → debrief → interview-score → pipeline (rescore/status).
 - **Recruiter call:** score-posting or recruiter-reply (questions) → call-questions → live-notes → debrief.
 
 ### What "Runs as" means
@@ -55,7 +60,7 @@ workspace (see [Config](#config)).
 Every task file has the same header: **Purpose, Inputs, Load, Steps, Output, Never.** If a required input is missing,
 the task stops and asks; it does not fill the gap.
 
-## Config
+## Config {#config}
 
 On the first task in a session, resolve these. Read before asking; ask only for what's missing; write answers back to
 `{custom}/AGENTS.md`.
@@ -79,7 +84,9 @@ Private files the tasks read (templates in [templates/](templates/)):
 | `{resumes}/experience-inventory.md`   | every resume/letter task   | `experience-inventory.template.md`        |
 | `{custom}/private-terms.txt`          | the pre-commit hook        | `private-terms.template.txt`              |
 
-Read the workspace instructions and canonical rules first when present. If the workspace requires canonical rules and they cannot be read, stop rather than falling back. Otherwise, if no canonical file is configured, use `resume-rules.md` for resume-specific rules.
+Read the workspace instructions and canonical rules first when present. If the workspace requires canonical rules and
+they cannot be read, stop rather than falling back. Otherwise, if no canonical file is configured, use `resume-rules.md`
+for resume-specific rules.
 
 If a required private file is missing, say which one and offer to run [customize](tasks/customize.md) for it. Do not
 substitute guesses, and do not fall back to facts remembered from earlier conversations.
