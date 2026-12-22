@@ -10,6 +10,21 @@ Where scoring evidence comes from, and how to read it.
 | Lever                          | Direct fetch works                                                    |
 | Ashby, Workday, iCIMS          | JS-rendered. Use a mirror (LinkedIn, aggregator) or ask for a paste   |
 
+## Boards to scan
+
+Sweep these when looking for new roles. Record each scan with the date and which boards were checked.
+
+| Board                        | Notes                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| Clera (getclera.com)         | Curated matches; some listings come with an intro offer                     |
+| Built In (builtin.com)       | Strong for posted salary bands; blocks plain fetches, so use a browser      |
+| Wellfound                    | Startups; check that saved-search filters aren't too tight                  |
+| We Work Remotely             | Remote-only listings                                                         |
+| startup.jobs                 | Startup aggregator; listing pages keep salary and say when a role closed    |
+| Tech Jobs for Good           | Mission-driven roles; the free tier hides most listings                     |
+| Hacker News "Who is hiring"  | Monthly thread; direct-from-company posts                                    |
+| Himalayas                    | Remote aggregator; often stale, confirm a role is still open                |
+
 ## By category
 
 | Category                | Sources                                                                 |
