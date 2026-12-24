@@ -1,0 +1,113 @@
+// md-to-pdf: compact formal letter — no letter-pro, tight 1-page layout.
+// Sender/recipient/date/subject from front matter, tight spacing.
+// Usage: pandoc in.md --template assets/typst/formal-letter-compact.typst --pdf-engine=typst -M sender="Name" -M recipient="Company" -M date="2026-10-15" -M subject="Subject"
+
+// ---------- helpers ----------
+#let horizontalrule = block(above: 0.8em, below: 0.8em,
+  line(length: 100%, stroke: 0.4pt + luma(205)))
+
+#let content-to-string(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(content-to-string).join("") }
+  else if c.has("body") { content-to-string(c.body) }
+  else if c == [ ] { " " }
+  else { "" }
+}
+
+// ---------- design tokens ----------
+#let accent    = rgb("1f4e79")
+#let ink       = rgb("#1f2328")
+#let muted     = rgb("#57606a")
+#let rule-col  = luma(215)
+#let code-bg   = rgb("#f6f8fa")
+#let body-font = ("Inter",)
+#let mono-font = ("JetBrains Mono", "DejaVu Sans Mono")
+
+// ---------- document ----------
+#set document(title: none, author: ())
+#set text(font: body-font, size: 9.5pt, fill: ink, lang: "en", hyphenate: false)
+#set par(justify: false, leading: 0.45em, spacing: 0.8em)
+#set heading(numbering: none)
+
+// Tight margins for 1-page fit
+#set page(
+  paper: "us-letter",
+  margin: (x: 0.65in, top: 0.6in, bottom: 0.6in),
+  header: none,
+  footer: none,
+)
+
+// ---------- letter header ----------
+// Sender block (from front matter)
+#let doc-sender = $if(sender)$content-to-string($sender$)$else$none$endif$
+#let doc-recipient = $if(recipient)$content-to-string($recipient$)$else$none$endif$
+#let doc-date = $if(date)$content-to-string($date$)$else$none$endif$
+#let doc-subject = $if(subject)$content-to-string($subject$)$else$none$endif$
+
+#block(below: 0.8em, width: 100%)[
+  #text(size: 8.5pt, fill: ink)[#doc-sender]
+  #if doc-recipient != none {
+    v(-0.4em)
+    text(size: 8.5pt, fill: ink)[#doc-recipient]
+  }
+  #if doc-date != none {
+    v(-0.4em)
+    text(size: 8.5pt, fill: ink)[Date: #doc-date]
+  }
+  #if doc-subject != none {
+    v(-0.4em)
+    text(size: 8.5pt, fill: ink)[Subject: #doc-subject]
+  }
+  line(length: 100%, stroke: 0.4pt + rule-col)
+]
+
+// ---------- element styling ----------
+#show heading: set text(fill: accent, weight: "bold")
+#show heading: set block(sticky: true)
+#show heading.where(level: 1): it => block(above: 0.7em, below: 0.3em, {
+  set text(size: 11pt); it
+  v(-0.15em); line(length: 100%, stroke: 0.4pt + accent.lighten(55%))
+})
+#show heading.where(level: 2): set text(size: 10pt)
+#show heading.where(level: 2): set block(above: 0.5em, below: 0.3em)
+#show heading.where(level: 3): set text(size: 9.5pt)
+
+#show link: set text(fill: accent)
+#show link: underline.with(stroke: 0.35pt + accent.lighten(50%), offset: 1.5pt)
+
+#show raw: set text(font: mono-font, size: 0.8em)
+#show raw.where(block: false): box.with(fill: code-bg, inset: (x: 2pt), outset: (y: 2pt), radius: 1pt)
+#show raw.where(block: true): it => block(width: 100%, breakable: true,
+  fill: code-bg, stroke: 0.4pt + luma(222), radius: 2pt, inset: (x: 6pt, y: 5pt), it)
+
+#show quote.where(block: true): it => block(width: 100%, stroke: (left: 1.5pt + rule-col),
+  inset: (left: 7pt, y: 1.5pt), text(fill: muted, it.body))
+
+#set table(
+  inset: (x: 4pt, y: 3pt),
+  stroke: (x, y) => (
+    top: if y == 0 { 0.7pt + accent } else { none },
+    bottom: 0.4pt + rule-col,
+  ),
+  fill: (x, y) => if y == 0 { accent.lighten(90%) } else if calc.even(y) { luma(249) } else { none },
+)
+#show table: set text(size: 0.85em)
+#show table: it => align(left, it)
+#show table.cell.where(y: 0): set text(weight: "semibold")
+#set list(indent: 0.25em, body-indent: 0.35em)
+#set enum(indent: 0.25em, body-indent: 0.35em)
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$

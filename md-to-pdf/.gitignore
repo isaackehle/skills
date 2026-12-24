@@ -1,0 +1,23 @@
+# Standard skill .gitignore (docs/SKILL-FRAMEWORK.md). Keep these lines; add, don't remove.
+# OS / editor
+.DS_Store
+*.swp
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+# Node
+node_modules/
+# Backups
+*.bak
+*.bak-*
+# Databases and data never belong in a skill
+*.sqlite
+*.sqlite3
+*.db
+# Working-folder files (real values live outside the repo)
+.skill-profile.yaml
+CONTEXT.md
+exports/

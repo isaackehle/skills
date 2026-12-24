@@ -1,0 +1,36 @@
+// md-to-pdf: typst universe template (modernpro-coverletter style).
+// Uses @preview/modernpro-coverletter from Typst Universe.
+// Used as: pandoc in.md --template assets/typst/universe.typst --pdf-engine=typst
+
+#import "@preview/modernpro-coverletter:1.0.1": *
+
+// Extract front matter for sender info
+#let doc-author = ($for(author)$content-to-string($author$),$endfor$)
+#let doc-org = if $if(organization)$true$else$false$endif$ { content-to-string($organization$) } else { none }
+
+#let profile = (
+  name: if doc-author.len() > 0 { doc-author.join(", ") } else { [] },
+  address: if doc-org != none { doc-org } else { [] },
+  contacts: (),
+)
+
+#set text(font: ("PT Serif", "Libertinus Serif"), size: 10.5pt, fill: rgb("#1f2933"), lang: "en")
+#set par(justify: false, leading: 0.62em, spacing: 1.05em)
+#set page(paper: "us-letter", margin: (x: 0.85in, top: 0.95in, bottom: 0.85in))
+
+// Letter format with profile header only (no recipient, no greeting)
+#show: coverletter.with(profile: profile)
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$

@@ -1,0 +1,91 @@
+// md-to-pdf: fancy letter template with colored header band.
+// Inspired by Typst Universe's remetente and pro-letter.
+// Features: colored header band, sender/recipient/date/subject, accent colors.
+// Note: This template requires the preprocessor (fancy-letter-preprocess.py)
+// to extract front matter and generate complete Typst code.
+
+// ---------- settings ----------
+#set page(margin: (top: 1.7cm, bottom: 1.5cm, left: 1.2cm, right: 1.2cm))
+#set text(font: ("Libertinus Serif", "PT Serif", "Times New Roman"), size: 11pt)
+#set par(justify: true, first-line-indent: 0pt, spacing: 0.05em, leading: 1.15em)
+
+// ---------- header band (top of page) ----------
+#block(
+  width: 100%,
+  height: 1.2cm,
+  fill: rgb($if(accent)$content-to-string($accent$)$else$"#1f4e79"$endif$),
+)[
+  #v(0.2cm)
+  #h(0.4cm)
+  #text(
+    font: ("Inter", "Helvetica Neue", "Arial"),
+    size: 14pt,
+    weight: "semibold",
+    fill: white,
+  )[$if(sender)$sender$else$[Business Letter]$endif$]
+  #h(1fr)
+  #text(
+    font: ("Inter", "Helvetica Neue", "Arial"),
+    size: 10pt,
+    fill: white.lighten(20%),
+  )[$if(date)$date$else$[]$endif$]
+]
+#v(0.3cm)
+
+// Sender block (left)
+#block(width: 55%)[
+  #text(
+    font: ("Inter", "Helvetica Neue", "Arial"),
+    size: 10pt,
+    fill: luma(30%),
+    weight: "medium",
+  )[$if(sender)$sender$else$[]$endif$]
+]
+#h(0.8cm)
+
+// Recipient block (right)
+#block(width: 45%)[
+  #text(
+    font: ("Inter", "Helvetica Neue", "Arial"),
+    size: 10pt,
+    fill: luma(30%),
+  )[$if(recipient)$recipient$else$[]$endif$]
+]
+#h(1fr)
+
+// Date
+#v(0.4cm)
+#text(
+  font: ("Inter", "Helvetica Neue", "Arial"),
+  size: 10pt,
+  fill: luma(40%),
+)[$if(date)$date$else$[]$endif$]
+
+// Subject line (accent colored)
+#v(0.4cm)
+#block(
+  width: 100%,
+  fill: rgb($if(accent)$content-to-string($accent$)$else$"#1f4e79"$endif$).lighten(94%),
+  stroke: (left: 3pt + rgb($if(accent)$content-to-string($accent$)$else$"#1f4e79"$endif$)),
+  inset: (x: 0.3cm, y: 0.2cm),
+  radius: 2pt,
+)[$if(subject)$text(font: ("Inter", "Helvetica Neue", "Arial"), size: 11pt, weight: "semibold", fill: rgb($if(accent)$content-to-string($accent$)$else$"#1f4e79"$endif$))[$subject$]$else$[]$endif$]
+
+// ---------- body (from pandoc) ----------
+$body$
+
+// ---------- footer accent line ----------
+#v(1cm)
+#block(width: 100%, height: 3pt, fill: rgb($if(accent)$content-to-string($accent$)$else$"#1f4e79"$endif$))
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$for(include-after)$
+$include-after$
+$endfor$

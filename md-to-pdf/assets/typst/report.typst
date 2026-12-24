@@ -1,0 +1,190 @@
+// md-to-pdf: pandoc -> Typst report template.
+// Used as: pandoc in.md --template assets/typst/report.typst --pdf-engine=typst
+// All $variables$ come from YAML front matter or -M/-V (see references/front-matter.md).
+
+// ---------- helpers required by pandoc's Typst writer ----------
+#let horizontalrule = block(above: 1.1em, below: 1.1em,
+  line(length: 100%, stroke: 0.5pt + luma(205)))
+
+#show terms: it => {
+  it.children.map(child => [
+    #strong[#child.term]
+    #block(inset: (left: 1.5em, top: -0.4em))[#child.description]
+  ]).join()
+}
+
+#let content-to-string(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(content-to-string).join("") }
+  else if c.has("body") { content-to-string(c.body) }
+  else if c == [ ] { " " }
+  else { "" }
+}
+
+// ---------- design tokens ----------
+#let accent    = rgb("#$if(accent)$$accent$$else$1f4e79$endif$")
+#let ink       = rgb("#1f2328")
+#let muted     = rgb("#57606a")
+#let rule-col  = luma(215)
+#let code-bg   = rgb("#f6f8fa")
+#let body-font = ($if(mainfont)$"$mainfont$", $endif$"Inter",)
+#let mono-font = ($if(monofont)$"$monofont$", $endif$"JetBrains Mono", "DejaVu Sans Mono")
+
+#let doc-title    = $if(title)$[$title$]$else$none$endif$
+#let doc-subtitle = $if(subtitle)$[$subtitle$]$else$none$endif$
+#let doc-date     = $if(date)$[$date$]$else$none$endif$
+#let doc-version  = $if(version)$[$version$]$else$none$endif$
+#let doc-status   = $if(status)$[$status$]$else$none$endif$
+#let doc-org      = $if(organization)$[$organization$]$else$none$endif$
+#let doc-footer   = $if(footer-text)$[$footer-text$]$else$none$endif$
+#let doc-authors  = ($for(author)$[$author$], $endfor$)
+#let use-titlepage = $if(titlepage)$true$else$false$endif$
+
+// ---------- document ----------
+#set document(
+  title: if doc-title != none { content-to-string(doc-title) } else { none },
+  author: doc-authors.map(content-to-string),
+)
+#set text(font: body-font, size: $if(fontsize)$$fontsize$$else$10.5pt$endif$, fill: ink,
+  lang: "$if(lang)$$lang$$else$en$endif$", hyphenate: false)
+#set par(justify: false, leading: 0.62em, spacing: 1.05em)
+#set heading(numbering: $if(section-numbering)$"$section-numbering$"$else$none$endif$)
+
+#set page(
+  paper: "$if(papersize)$$papersize$$else$us-letter$endif$",
+  flipped: $if(landscape)$true$else$false$endif$,
+  margin: (x: 0.85in, top: 0.95in, bottom: 0.85in),
+  header: context {
+    if here().page() > 1 {
+      set text(size: 8.5pt, fill: muted)
+      grid(columns: (1fr, auto), align: (left, right),
+        if doc-title != none { doc-title } else { [] },
+        { if doc-version != none [v#doc-version] ; if doc-version != none and doc-date != none [ · ]; if doc-date != none { doc-date } })
+      v(-0.4em)
+      line(length: 100%, stroke: 0.4pt + rule-col)
+    }
+  },
+  footer: context {
+    set text(size: 8.5pt, fill: muted)
+    grid(columns: (1fr, auto, 1fr), align: (left, center, right),
+      if doc-footer != none { doc-footer } else if doc-org != none { doc-org } else { [] },
+      if doc-status != none { text(weight: "semibold", fill: accent, upper(doc-status)) } else { [] },
+      counter(page).display("1 / 1", both: true))
+  },
+)
+
+// ---------- element styling ----------
+#show heading: set text(fill: accent, weight: "bold")
+#show heading: set block(sticky: true)
+#show heading.where(level: 1): it => block(above: 1.5em, below: 0.75em, {
+  set text(size: 17pt); it
+  v(-0.35em); line(length: 100%, stroke: 0.6pt + accent.lighten(55%))
+})
+#show heading.where(level: 2): set text(size: 13.5pt)
+#show heading.where(level: 2): set block(above: 1.35em, below: 0.65em)
+#show heading.where(level: 3): set text(size: 11.5pt)
+#show heading.where(level: 3): set block(above: 1.15em, below: 0.55em)
+#show heading.where(level: 4): set text(size: 10.5pt, fill: ink)
+
+#show link: set text(fill: accent)
+#show link: underline.with(stroke: 0.4pt + accent.lighten(50%), offset: 2pt)
+
+#show raw: set text(font: mono-font, size: 0.86em)
+#show raw.where(block: false): box.with(fill: code-bg, inset: (x: 3pt), outset: (y: 3pt), radius: 2pt)
+#show raw.where(block: true): it => block(width: 100%, breakable: true,
+  fill: code-bg, stroke: 0.5pt + luma(222), radius: 3pt, inset: (x: 10pt, y: 8pt), it)
+
+#show quote.where(block: true): it => block(width: 100%, stroke: (left: 2.5pt + rule-col),
+  inset: (left: 11pt, y: 3pt), text(fill: muted, it.body))
+
+#set table(
+  inset: (x: 7pt, y: 5pt),
+  stroke: (x, y) => (
+    top: if y == 0 { 0.9pt + accent } else { none },
+    bottom: 0.5pt + rule-col,
+  ),
+  fill: (x, y) => if y == 0 { accent.lighten(90%) } else if calc.even(y) { luma(249) } else { none },
+)
+#show table: set text(size: 0.9em)
+#show table: it => align(left, it)   // pandoc centers tables; left-align cells and placement
+#show table.cell.where(y: 0): set text(weight: "semibold")
+#show figure.where(kind: table): set block(breakable: true)
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 0.88em, fill: muted)
+#set list(indent: 0.4em, body-indent: 0.5em)
+#set enum(indent: 0.4em, body-indent: 0.5em)
+#show footnote.entry: set text(size: 0.85em)
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+// ---------- title ----------
+#let meta-row(label, value) = if value != none { ([#text(fill: muted)[#label]], value) } else { () }
+#let meta-rows = (
+  ..meta-row("Author", if doc-authors.len() > 0 { doc-authors.join(", ") } else { none }),
+  ..meta-row("Organization", doc-org),
+  ..meta-row("Version", doc-version),
+  ..meta-row("Status", doc-status),
+  ..meta-row("Date", doc-date),
+)
+
+#if use-titlepage {
+  page(header: none, footer: none, margin: (x: 0.85in, top: 0in, bottom: 0.85in))[
+    #place(top + left, dx: -0.85in, rect(width: 100% + 1.7in, height: 0.32in, fill: accent))
+    #v(2.2in)
+    $if(logo)$#image("$logo$", height: 0.6in)
+    #v(0.4in)$endif$
+    #text(size: 28pt, weight: "bold", fill: accent)[#doc-title]
+    #if doc-subtitle != none { v(0.1in); text(size: 15pt, fill: muted)[#doc-subtitle] }
+    #v(0.25in)
+    #line(length: 2.2in, stroke: 2pt + accent)
+    #v(0.35in)
+    #grid(columns: (auto, 1fr), column-gutter: 16pt, row-gutter: 9pt, ..meta-rows)
+    $if(abstract)$
+    #v(0.5in)
+    #block(width: 85%)[#text(weight: "semibold", fill: accent)[Abstract] \ #text(fill: muted)[$abstract$]]
+    $endif$
+  ]
+  counter(page).update(1)
+} else if doc-title != none {
+  block(below: 1.4em, width: 100%)[
+    #text(size: 22pt, weight: "bold", fill: accent)[#doc-title]
+    #if doc-subtitle != none { v(-0.3em); text(size: 13pt, fill: muted)[#doc-subtitle] }
+    #if meta-rows.len() > 0 {
+      v(0.1em)
+      set text(size: 9pt)
+      grid(columns: (auto, 1fr, auto, 1fr), column-gutter: 10pt, row-gutter: 5pt, ..meta-rows)
+    }
+    #v(0.2em)
+    #line(length: 100%, stroke: 1.2pt + accent)
+    $if(abstract)$
+    #block(inset: (y: 6pt))[#text(fill: muted)[$abstract$]]
+    $endif$
+  ]
+}
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$if(toc)$
+#block(below: 1.5em)[
+  #show outline.entry.where(level: 1): set text(weight: "semibold")
+  #outline(title: [Contents], depth: $if(toc-depth)$$toc-depth$$else$3$endif$, indent: auto)
+]
+#if use-titlepage { pagebreak() }
+$endif$
+
+$body$
+
+$if(citations)$
+$if(bibliography)$
+#bibliography($for(bibliography)$"$bibliography$"$sep$,$endfor$)
+$endif$
+$endif$
+
+$for(include-after)$
+$include-after$
+$endfor$

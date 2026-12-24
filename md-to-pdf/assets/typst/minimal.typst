@@ -1,0 +1,106 @@
+// md-to-pdf: minimal template — no header, no footer, no title block.
+// Used as: pandoc in.md --template assets/typst/minimal.typst --pdf-engine=typst
+
+// ---------- helpers ----------
+#let horizontalrule = block(above: 1.1em, below: 1.1em,
+  line(length: 100%, stroke: 0.5pt + luma(205)))
+
+#let content-to-string(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(content-to-string).join("") }
+  else if c.has("body") { content-to-string(c.body) }
+  else if c == [ ] { " " }
+  else { "" }
+}
+
+// ---------- design tokens ----------
+#let accent    = rgb("1f4e79")
+#let ink       = rgb("#1f2328")
+#let muted     = rgb("#57606a")
+#let rule-col  = luma(215)
+#let code-bg   = rgb("#f6f8fa")
+#let body-font = ("Inter",)
+#let mono-font = ("JetBrains Mono", "DejaVu Sans Mono")
+
+// ---------- document ----------
+#set document(
+  title: none,  // no title
+  author: (),
+)
+#set text(font: body-font, size: 10.5pt, fill: ink, lang: "en", hyphenate: false)
+#set par(justify: false, leading: 0.62em, spacing: 1.05em)
+#set heading(numbering: none)
+
+#set page(
+  paper: "us-letter",
+  margin: (x: 0.85in, top: 0.95in, bottom: 0.85in),
+  header: none,  // no header
+  footer: none,  // no footer
+)
+
+// ---------- element styling ----------
+#show heading: set text(fill: accent, weight: "bold")
+#show heading: set block(sticky: true)
+#show heading.where(level: 1): it => block(above: 1.5em, below: 0.75em, {
+  set text(size: 17pt); it
+  v(-0.35em); line(length: 100%, stroke: 0.6pt + accent.lighten(55%))
+})
+#show heading.where(level: 2): set text(size: 13.5pt)
+#show heading.where(level: 2): set block(above: 1.35em, below: 0.65em)
+#show heading.where(level: 3): set text(size: 11.5pt)
+#show heading.where(level: 3): set block(above: 1.15em, below: 0.55em)
+#show heading.where(level: 4): set text(size: 10.5pt, fill: ink)
+
+#show link: set text(fill: accent)
+#show link: underline.with(stroke: 0.4pt + accent.lighten(50%), offset: 2pt)
+
+#show raw: set text(font: mono-font, size: 0.86em)
+#show raw.where(block: false): box.with(fill: code-bg, inset: (x: 3pt), outset: (y: 3pt), radius: 2pt)
+#show raw.where(block: true): it => block(width: 100%, breakable: true,
+  fill: code-bg, stroke: 0.5pt + luma(222), radius: 3pt, inset: (x: 10pt, y: 8pt), it)
+
+#show quote.where(block: true): it => block(width: 100%, stroke: (left: 2.5pt + rule-col),
+  inset: (left: 11pt, y: 3pt), text(fill: muted, it.body))
+
+#set table(
+  inset: (x: 7pt, y: 5pt),
+  stroke: (x, y) => (
+    top: if y == 0 { 0.9pt + accent } else { none },
+    bottom: 0.5pt + rule-col,
+  ),
+  fill: (x, y) => if y == 0 { accent.lighten(90%) } else if calc.even(y) { luma(249) } else { none },
+)
+#show table: set text(size: 0.9em)
+#show table: it => align(left, it)
+#show table.cell.where(y: 0): set text(weight: "semibold")
+#show figure.where(kind: table): set block(breakable: true)
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 0.88em, fill: muted)
+#set list(indent: 0.4em, body-indent: 0.5em)
+#set enum(indent: 0.4em, body-indent: 0.5em)
+#show footnote.entry: set text(size: 0.85em)
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+// ---------- no title block, no metadata ----------
+// Just render the body content directly
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$if(toc)$
+#block(below: 1.5em)[
+  #show outline.entry.where(level: 1): set text(weight: "semibold")
+  #outline(title: [Contents], depth: 3, indent: auto)
+]
+$endif$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$

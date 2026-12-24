@@ -1,0 +1,77 @@
+// md-to-pdf: formal letter template (letter-pro style).
+// Usage: md2pdf.sh letter.md -M sender="Name" -M recipient="Company" -M date="2026-10-14" -M subject="Subject"
+// Note: sender/recipient/date/subject are passed via -M flags and rendered by the template.
+
+#import "@preview/letter-pro:3.0.0": letter-simple
+
+// Build sender from -M sender flag (simple name string)
+#let doc-sender = $if(sender)$sender$else$none$endif$
+#let doc-recipient = $if(recipient)$recipient$else$none$endif$
+#let doc-date = $if(date)$date$else$none$endif$
+#let doc-subject = $if(subject)$subject$else$none$endif$
+
+// Helper: convert typst content to string
+#let content-to-string(c) = {
+  if type(c) == str { c }
+  else if c.has("text") { c.text }
+  else if c.has("children") { c.children.map(content-to-string).join("") }
+  else if c.has("body") { content-to-string(c.body) }
+  else if c == [ ] { " " }
+  else { "" }
+}
+
+// Build sender struct for letter-pro (handles simple name strings)
+#let build-sender() = if doc-sender != none {
+  (name: doc-sender, address: none, extra: none)
+} else { none }
+
+// Render the letter using letter-pro
+#show: letter-simple.with(
+  sender: build-sender(),
+  recipient: doc-recipient,
+  date: doc-date,
+  subject: doc-subject,
+  reference-signs: (),
+)
+
+#set text(lang: "en", size: 10.5pt)
+#set par(justify: false, leading: 0.62em, spacing: 1.05em)
+#set page(paper: "us-letter", margin: (x: 0.85in, top: 0.95in, bottom: 0.85in))
+
+// Custom heading styles (no accent color, no title block)
+#show heading: set text(weight: "bold")
+#show heading.where(level: 1): it => block(above: 1.2em, below: 0.5em, {
+  set text(size: 13pt); it
+  v(-0.2em); line(length: 100%, stroke: 0.5pt + luma(205))
+})
+#show heading.where(level: 2): set text(size: 11.5pt)
+#show heading.where(level: 2): set block(above: 1em, below: 0.5em)
+#show heading.where(level: 3): set text(size: 11pt)
+#show heading.where(level: 3): set block(above: 0.8em, below: 0.4em)
+
+#show link: underline.with(stroke: 0.4pt + luma(205), offset: 2pt)
+
+#show raw: set text(font: ("JetBrains Mono", "DejaVu Sans Mono"), size: 0.86em)
+#show raw.where(block: false): box.with(fill: rgb("#f6f8fa"), inset: (x: 3pt), outset: (y: 3pt), radius: 2pt)
+#show raw.where(block: true): it => block(width: 100%, breakable: true,
+  fill: rgb("#f6f8fa"), stroke: 0.5pt + luma(222), radius: 3pt, inset: (x: 10pt, y: 8pt), it)
+
+#show quote.where(block: true): it => block(width: 100%, stroke: (left: 2.5pt + luma(215)),
+  inset: (left: 11pt, y: 3pt), text(fill: rgb("#57606a"), it.body))
+
+#set list(indent: 0.4em, body-indent: 0.5em)
+#set enum(indent: 0.4em, body-indent: 0.5em)
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+$body$
+
+$for(include-after)$
+$include-after$
+$endfor$
