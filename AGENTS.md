@@ -69,3 +69,20 @@ git config career-ops.privateTerms /path/to/workspace/custom/private-terms.txt
 ```
 
 Do not write implementation summaries, completion reports, or status files into the repo.
+
+## Public repo guardrails
+
+This repo is public. Material from private repos comes in only through these rules.
+
+- Never bring in another repo's history (no remotes, subtree or filter-repo). Copy only files you have read.
+- Never copy `.env` files, `*env.sh`, rendered tool profiles, or `*.bak` files.
+- Use placeholders, spelled the same everywhere: `${LITELLM_API_KEY}` (and other `${VAR}`s for secrets), `<tailnet>.ts.net`, `<host>.<tailnet>.ts.net`, `<tailscale-ip>`, `<lan-ip>`, `op://<vault>/<item>/<field>`, `<your-domain>`, `<user>`.
+- No absolute home paths: use `~` or `$HOME`.
+- Leave out personal material: household or family skills, Home Assistant entity and device names, money, legal or health notes, and decision records that name people or places.
+- Secrets go in a `.env.example` with empty values. `.env`, `*.env` (except `.env.example`), `auth.json` and `secrets*.yaml` are gitignored.
+- Scan before every commit (the pre-commit hook runs gitleaks with `.gitleaks.toml`, plus the maintainer's private rules when installed). CI runs gitleaks on every push.
+- Never add an allowlist entry or use `--no-verify` without asking the owner.
+- No push, new remote, or repo visibility change without the owner's OK. New repos start private; making one public is the owner's manual step.
+- If a secret lands in any commit: stop, rotate it, and rebuild the history. A follow-up commit that deletes it is not enough.
+- No AI attribution trailers in commits.
+- Final reports give scan finding counts and file paths only, never the values.

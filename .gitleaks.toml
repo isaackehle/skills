@@ -1,0 +1,42 @@
+# Generic leak rules for this public repo. No real values here: personal values live in a private
+# config outside the repo (see AGENTS.md, "Public repo guardrails").
+title = "public repo guard"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "rfc1918-ipv4"
+description = "Private LAN IPv4 address"
+regex = '''\b(?:10\.(?:\d{1,3}\.){2}\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b'''
+
+[[rules]]
+id = "cgnat-tailscale-ipv4"
+description = "Tailscale / CGNAT address (100.64.0.0/10)"
+regex = '''\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b'''
+
+[[rules]]
+id = "tailnet-host"
+description = "Real-looking tailnet hostname"
+regex = '''\b[a-z0-9-]+\.(?:tail[0-9a-f]{4,}|[a-z]+-[a-z]+)\.ts\.net\b'''
+
+[[rules]]
+id = "op-reference"
+description = "1Password secret reference with a real vault name"
+regex = '''op://[A-Za-z0-9_][A-Za-z0-9 _-]*/'''
+[rules.allowlist]
+regexes = ['''op://(?:<vault>|vault|my-vault|example|Private|Personal)/''']
+
+[[rules]]
+id = "duckdns-host"
+description = "DuckDNS hostname"
+regex = '''\b[a-z0-9-]+\.duckdns\.org\b'''
+
+[[rules]]
+id = "sk-style-key"
+description = "sk- style API key"
+regex = '''\bsk-[A-Za-z0-9_-]{16,}\b'''
+
+[allowlist]
+description = "The rule file itself"
+paths = ['''^\.gitleaks\.toml$''']

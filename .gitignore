@@ -29,3 +29,11 @@ contracting/
 niche-markets/
 source/
 node_modules/
+
+# Secrets (.env.example stays tracked)
+.env
+*.env
+!.env.example
+auth.json
+secrets*.yaml
+.rumdl_cache/

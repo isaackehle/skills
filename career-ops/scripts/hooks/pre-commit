@@ -1,2 +1,12 @@
 #!/usr/bin/env bash
-exec "$(git rev-parse --show-toplevel)/career-ops/scripts/check-private-terms.sh"
+set -e
+root="$(git rev-parse --show-toplevel)"
+"$root/career-ops/scripts/check-private-terms.sh"
+# Leak guard: generic rules in .gitleaks.toml plus the maintainer's private rules (outside the repo).
+if command -v public-guard-scan >/dev/null 2>&1; then
+  exec public-guard-scan --staged
+elif command -v gitleaks >/dev/null 2>&1; then
+  exec gitleaks git "$root" --pre-commit --staged --config "$root/.gitleaks.toml" --redact --no-banner
+else
+  echo "pre-commit: gitleaks not installed; leak scan skipped" >&2
+fi
